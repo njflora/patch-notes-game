@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Patch Notes</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' fill='%23F08A24'/><rect x='3' y='5' width='6' height='6' fill='%232443E0'/><rect x='9' y='7' width='3' height='2' fill='%2315171A'/></svg>">
+<link rel="stylesheet" href="game/style.css">
+</head>
+<body>
+<main>
+  <section class="play" aria-label="Game">
+    <header class="score">
+      <div class="side blue"><span class="name" id="name0">Blue</span><span class="wins" id="wins0"></span></div>
+      <div class="side pink"><span class="wins" id="wins1"></span><span class="name" id="name1">Pink</span></div>
+    </header>
+
+    <div class="arena">
+      <canvas id="screen" width="960" height="600" tabindex="0" aria-label="Game arena"></canvas>
+
+      <div class="cover" id="startCover">
+        <h1>Patch Notes</h1>
+        <p>Play a match. The loser changes the game.</p>
+        <div class="row">
+          <button class="main" id="playOnline">Play a friend online</button>
+          <button class="main" id="playBot">Play the bot</button>
+          <button class="main" id="playTwo">2 players, one keyboard</button>
+        </div>
+      </div>
+
+      <div class="cover" id="netCover" hidden>
+        <h2>Play a friend online</h2>
+        <p id="netText" role="status"></p>
+        <div id="netSetup" class="fields" hidden>
+          <div><label for="netName">Your name</label><input id="netName" maxlength="16" autocomplete="off"></div>
+          <button class="main" id="hostRoom">Create a room</button>
+          <div><label for="joinCode">Friend's room code</label><input id="joinCode" maxlength="5" autocomplete="off" spellcheck="false"></div>
+          <button class="main" id="joinRoom">Join</button>
+        </div>
+        <div id="netRoom" class="row" hidden>
+          <span class="code" id="roomCode"></span>
+          <button class="main" id="copyInvite">Copy invite link</button>
+        </div>
+        <div id="netReady" class="row" hidden><button class="main" id="startOnline">Start online match</button></div>
+        <div class="row"><button id="leaveNet">Back to start</button></div>
+      </div>
+
+      <div class="cover" id="endCover" hidden>
+        <h2 id="endTitle"></h2>
+        <p id="endText"></p>
+        <div class="row">
+          <button class="main" id="endWrite">Write the patch note</button>
+          <button id="endAgain">Play again</button>
+        </div>
+      </div>
+
+      <div class="cover" id="pauseCover" hidden>
+        <h2>Paused</h2>
+        <div class="row">
+          <button class="main" id="resume">Carry on</button>
+          <button id="quit">Leave match</button>
+        </div>
+      </div>
+    </div>
+
+    <dl class="keys">
+      <div><dt class="blue">Blue</dt><dd><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move <kbd>F</kbd> shoot <kbd>G</kbd> ability</dd></div>
+      <div><dt class="pink">Pink</dt><dd>Arrow keys move <kbd>/</kbd> shoot <kbd>.</kbd> ability</dd></div>
+      <div class="tools"><button id="pause">Pause</button><button id="mute" aria-pressed="false">Mute</button></div>
+    </dl>
+  </section>
+
+  <aside class="notes" aria-label="Patch notes">
+    <p class="version" id="version">v0.0</p>
+    <p class="count" id="count"></p>
+    <button class="main" id="openWorkshop">Write a patch</button>
+    <div id="netBar" hidden>
+      <p id="netBarText" role="status"></p>
+      <button class="main" id="netBarStart">Start online match</button>
+      <button id="netBarLeave">Disconnect</button>
+    </div>
+    <ol id="patchList"></ol>
+    <p class="hint" id="patchHint">These patches are used in matches that you start. Switching one on or off doesn't change the game for anyone else.</p>
+  </aside>
+</main>
+
+<dialog id="workshop" aria-labelledby="workshopTitle">
+  <form method="dialog"><button class="close" aria-label="Close">Close</button></form>
+  <h2 id="workshopTitle">Write patch <span id="nextNumber"></span></h2>
+
+  <ol class="steps">
+    <li>
+      <h3>Say what changes</h3>
+      <label for="note">Patch note, in one sentence</label>
+      <textarea id="note" rows="2" maxlength="300" placeholder="Getting shot makes you smaller"></textarea>
+      <label for="by">Your name</label>
+      <input id="by" maxlength="30" autocomplete="off">
+    </li>
+    <li>
+      <h3>Give it to an AI</h3>
+      <p>Paste the prompt into a new chat in ChatGPT, Claude or Gemini. It replies with one block of code.</p>
+      <button class="main" id="copyPrompt">Copy prompt</button>
+      <p class="status" id="promptStatus" role="status"></p>
+    </li>
+    <li>
+      <h3>Test it here</h3>
+      <label for="code">Paste the code the AI gave you</label>
+      <textarea id="code" rows="6" spellcheck="false"></textarea>
+      <button class="main" id="testPatch">Test patch</button>
+      <p class="status" id="testStatus" role="status"></p>
+    </li>
+    <li>
+      <h3>Send it to GitHub</h3>
+      <p>This opens GitHub with your file filled in. Then:</p>
+      <ol class="clicks">
+        <li>Press <b>Commit changes</b>. A commit is a save with a message.</li>
+        <li>Choose <b>Create a new branch</b>. A branch is your own copy to work on.</li>
+        <li>Press <b>Propose changes</b>, then <b>Create pull request</b>. That asks everyone else to accept your patch.</li>
+      </ol>
+      <button class="main" id="sendPatch">Open in GitHub</button>
+      <p class="status" id="sendStatus" role="status"></p>
+    </li>
+  </ol>
+</dialog>
+
+<p class="toast" id="toast" role="status" hidden></p>
+
+<script src="game/settings.js"></script>
+<script src="game/engine.js"></script>
+<script src="game/cheatsheet.js"></script>
+<script src="game/vendor/peerjs.min.js"></script>
+<script src="game/pen.js"></script>
+<script src="game/screen.js"></script>
+<script src="game/online.js"></script>
+<script>startUp();</script>
+</body>
+</html>
