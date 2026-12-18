@@ -1,0 +1,17 @@
+# Lets two bots play every patch, and puts a green tick or red cross on each pull request.
+name: Check patches
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  bots-play-it:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: node check.js
